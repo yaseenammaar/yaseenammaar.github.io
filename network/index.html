@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Network</title>
+<meta name="description" content="Who's in my LinkedIn network: founders, investors, a16z, the rooms I can walk into, and where they all are.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Who's in my network · People by Sniff">
+<meta property="og:description" content="Founders, investors, a16z, YC and the rooms my LinkedIn network opens. Made with People by Sniff.">
+<meta property="og:url" content="https://yaseenammaar.github.io/network/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/sniff-logo.svg">
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #faf8f4; --card: #ffffff; --paper-2: #f4f3ef; --border: #e9e5dc; --border-hi: #d6d3cb;
+  --text: #0b0b0b; --ink: #111827; --muted: #6b7280; --faint: #9ca3af; --marker: #fde68a;
+  --tag: rgba(17,24,39,0.05); --shadow-sm: 0 1px 2px rgba(17,24,39,0.05); --shadow-lg: 0 30px 70px -30px rgba(17,24,39,0.35);
+  --hand: 'Caveat', cursive; --sans: 'Space Grotesk', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12110f; --card: #1c1b18; --paper-2: #23221e; --border: rgba(255,255,255,0.08); --border-hi: rgba(255,255,255,0.16);
+    --text: #f2efe8; --ink: #f2efe8; --muted: #a29e95; --faint: #7d7a73; --marker: rgba(253,230,138,0.35);
+    --tag: rgba(255,255,255,0.06); --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 30px 70px -30px rgba(0,0,0,0.8);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12110f; --card: #1c1b18; --paper-2: #23221e; --border: rgba(255,255,255,0.08); --border-hi: rgba(255,255,255,0.16);
+  --text: #f2efe8; --ink: #f2efe8; --muted: #a29e95; --faint: #7d7a73; --marker: rgba(253,230,138,0.35);
+  --tag: rgba(255,255,255,0.06); --shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow-lg: 0 30px 70px -30px rgba(0,0,0,0.8);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans); }
+a { color: inherit; }
+img { display: block; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+.hand { font-family: var(--hand); }
+.kicker { font-family: var(--hand); font-size: 22px; line-height: 1; color: var(--muted); }
+.title { font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0 0; }
+.mark { background: linear-gradient(transparent 58%, var(--marker) 58%); padding: 0 4px; margin-left: -4px; }
+.muted { color: var(--muted); }
+.label { font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Top bar and buttons */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+.brand img { width: 28px; height: 28px; }
+.brand small { font-weight: 500; color: var(--muted); font-size: 13.5px; margin-left: 2px; }
+.logo-ink { filter: none; }
+:root[data-theme="dark"] .logo-ink { filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-ink { filter: invert(1); } }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 999px; padding: 8px 14px; font: 600 13px var(--sans); cursor: pointer; text-decoration: none; white-space: nowrap; transition: transform .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: wait; transform: none; }
+.btn.ghost { background: var(--card); color: var(--text); border-color: var(--border); box-shadow: var(--shadow-sm); }
+.btn svg { width: 14px; height: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 28px 0 20px; }
+.hero h1 { font-size: clamp(30px, 5vw, 40px); }
+.hero p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 52ch; }
+
+/* ───────── Share card (fixed 1080×1350, scaled to fit) ───────── */
+.card-frame { position: relative; width: 100%; aspect-ratio: 1080 / 1350; border-radius: 28px; box-shadow: var(--shadow-lg); }
+.card-scale { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; transform-origin: top left; }
+.share {
+  width: 1080px; height: 1350px; position: relative; overflow: hidden; border-radius: 28px; border: 1px solid #ece7db; color: #111827;
+  font-family: var(--sans); padding: 52px 72px 0;
+  background: radial-gradient(70% 45% at 100% 0%, rgba(253,230,138,.5) 0%, rgba(253,230,138,0) 70%), radial-gradient(rgba(17,24,39,.06) 1.4px, transparent 1.4px) 0 0 / 26px 26px, #fffdf8;
+}
+.share .s-brand { display: flex; align-items: center; justify-content: space-between; }
+.share .s-brand .b { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+.share .s-brand .b img { width: 42px; height: 42px; }
+.share .s-brand .b small { font-size: 21px; font-weight: 500; color: #6b7280; margin-left: 4px; }
+.share .s-brand .h { font-family: var(--hand); font-size: 34px; color: #6b7280; transform: rotate(-2deg); }
+.share .s-head { display: flex; align-items: center; gap: 26px; margin-top: 26px; }
+.share .me { position: relative; width: 116px; height: 116px; flex: none; border-radius: 50%; padding: 6px; background: #fde68a; transform: rotate(-3deg); box-shadow: 0 10px 24px -12px rgba(17,24,39,.4); }
+.share .me span { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 4px solid #fffdf8; background: #f4f3ef; }
+.share .me img { width: 100%; height: 100%; object-fit: cover; }
+.share .me .note { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%) rotate(4deg); font-family: var(--hand); font-size: 24px; color: #6b7280; white-space: nowrap; }
+.share h2 { font-size: 58px; line-height: 1; letter-spacing: -.045em; font-weight: 700; margin: 0; }
+.share h2 .mark { background: linear-gradient(transparent 60%, #fde68a 60%); }
+.share .s-handle { font-size: 21px; color: #6b7280; margin-top: 8px; }
+.share .s-mid { display: grid; grid-template-columns: 1fr 600px; gap: 24px; margin-top: 26px; align-items: start; }
+.share .legend { display: grid; gap: 12px; padding-top: 6px; }
+.share .legend div { display: flex; align-items: center; gap: 14px; }
+.share .legend b { font-size: 44px; font-weight: 700; letter-spacing: -.04em; width: 108px; text-align: right; line-height: 1; font-variant-numeric: tabular-nums; }
+.share .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 600; padding: 5px 16px; border-radius: 999px; color: #111827; white-space: nowrap; }
+.share .pill svg { width: 20px; height: 20px; }
+.share .legend small { display: block; font-size: 15px; color: #9ca3af; margin: 2px 0 0 122px; }
+/* Face mosaic: one block per role, sized by share, filled with faces */
+.mosaic { position: relative; width: 600px; height: 500px; }
+.mosaic .blk { position: absolute; border-radius: 22px; overflow: hidden; }
+.mosaic .bh { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 6px; background: #fffdf8; border-radius: 999px; padding: 4px 12px 4px 8px; font-size: 16px; font-weight: 700; color: #111827; box-shadow: 0 1px 2px rgba(17,24,39,.08); white-space: nowrap; }
+.mosaic .bh svg { width: 16px; height: 16px; }
+.mosaic .bh i { font-style: normal; font-weight: 500; color: #6b7280; }
+.mosaic .faces { position: absolute; left: 12px; top: 56px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.mosaic .f { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; border: 2px solid #fffdf8; background: #f4f3ef; transition: transform .15s; }
+.mosaic .f:hover { transform: scale(1.18); position: relative; z-index: 2; }
+.mosaic .f img { width: 100%; height: 100%; object-fit: cover; }
+.share .kick { font-family: var(--hand); font-size: 30px; color: #6b7280; margin: 18px 0 8px; }
+.share .voices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.share .v { display: flex; gap: 14px; align-items: center; padding: 12px 14px; background: #ffffff; border: 1px solid #ece7db; border-radius: 18px; text-decoration: none; color: inherit; min-width: 0; box-shadow: 0 1px 2px rgba(17,24,39,.05); }
+.share .v .ph { width: 66px; height: 66px; flex: none; border-radius: 50%; padding: 4px; }
+.share .v .ph span { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 2px solid #fff; background: #f4f3ef; }
+.share .v .ph img { width: 100%; height: 100%; object-fit: cover; }
+.share .v .t { min-width: 0; }
+.share .v b { display: block; font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share .v i { display: block; font-style: normal; font-size: 14.5px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share .v em { display: block; font-style: normal; font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.share .v em small { font-size: 14px; font-weight: 500; color: #9ca3af; letter-spacing: 0; margin-left: 4px; }
+.share .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+.share .tile { background: #faf8f4; border: 1px solid #ece7db; border-radius: 18px; padding: 12px 16px; }
+.share .tile span { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: #6b7280; font-weight: 600; }
+.share .tile b { display: block; font-size: 38px; font-weight: 700; letter-spacing: -.04em; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.share .tile small { display: block; font-size: 14px; color: #6b7280; }
+.share .where { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 19px; color: #6b7280; }
+.share .where span { display: inline-flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 600; color: #111827; background: #ffffff; border: 1px solid #ece7db; border-radius: 999px; padding: 4px 14px 4px 10px; }
+.share .where svg { width: 16px; height: 16px; color: #6b7280; }
+.share .s-foot { position: absolute; left: 72px; right: 72px; bottom: 30px; padding-top: 16px; border-top: 2px dashed #e2ddd0; display: flex; justify-content: space-between; font-size: 17px; color: #6b7280; }
+.share .s-foot b { color: #111827; }
+
+/* ───────── Report sections ───────── */
+section { margin: 56px 0; }
+.sec-head { margin-bottom: 16px; }
+.sec-head h2 { font-size: 26px; }
+.sec-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 62ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-sm); min-width: 0; container-type: inline-size; }
+.box h3 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+.box .note { font-size: 12.5px; color: var(--muted); margin: 2px 0 14px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { border-radius: 16px; background: var(--paper-2); border: 1px solid var(--border); padding: 12px 16px; }
+.stat b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.stat small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+/* bar list: ink bars on a faint track, like Know your worth */
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bars li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; cursor: default; }
+.bars .ic { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; overflow: hidden; background: var(--tag); color: var(--muted); font-size: 13px; }
+.bars .ic img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.bars .ic svg { width: 14px; height: 14px; }
+.bars .lab { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bars .val { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bars .track { grid-column: 2 / -1; height: 6px; border-radius: 999px; background: var(--tag); overflow: hidden; }
+.bars .fill { display: block; height: 100%; border-radius: 999px; background: var(--ink); transform-origin: left; animation: grow .9s cubic-bezier(.22,1,.36,1) both; }
+.bars li:hover .fill { opacity: .75; }
+.bars li::after { content: ""; position: absolute; inset: -4px -6px; }
+
+/* logo pills (the "rooms you can walk into" chips) */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-sm); text-decoration: none; }
+.lp img, .lp .ini { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; background: #fff; flex: none; }
+.lp .ini { display: grid; place-items: center; background: var(--tag); color: var(--muted); font-size: 10px; font-weight: 700; }
+.lp .n { color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* columns */
+.cols { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 22px; }
+.col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; cursor: default; }
+.col .bar { width: 100%; max-width: 44px; min-height: 2px; background: var(--ink); border-radius: 4px 4px 0 0; transform-origin: bottom; animation: rise .9s cubic-bezier(.22,1,.36,1) both; }
+.col:hover .bar { opacity: .75; }
+.col .peak { position: absolute; font-size: 12px; color: var(--muted); transform: translateY(-18px); font-variant-numeric: tabular-nums; }
+.axis { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 6px; }
+.axis > span { flex: 1; min-width: 0; overflow: hidden; text-align: center; font-size: 12px; color: var(--faint); white-space: nowrap; }
+.axis .short { display: none; }
+@container (max-width: 420px) { .axis .full.has-short { display: none; } .axis .short { display: inline; } }
+
+/* people */
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.person { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); text-decoration: none; min-width: 0; box-shadow: var(--shadow-sm); transition: border-color .15s, transform .15s; }
+.person:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+.person .meta { min-width: 0; flex: 1; }
+.person b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.person small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.person .co { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--text); }
+.person .co img { width: 16px; height: 16px; border-radius: 4px; object-fit: contain; background: #fff; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--marker); color: #111827; margin-left: auto; }
+.tag.dim { background: var(--tag); color: var(--muted); }
+.avatar { position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--marker); color: #78350f; display: grid; place-items: center; font-size: 14px; font-weight: 700; overflow: hidden; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 13px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); text-decoration: none; box-shadow: var(--shadow-sm); }
+.chip:hover { border-color: var(--border-hi); }
+
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; padding: 5px 10px; border-radius: 8px; opacity: 0; white-space: nowrap; transition: opacity .1s; }
+#tip.on { opacity: 1; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; transition: .25s; z-index: 30; }
+#toast.on { opacity: 1; transform: translateX(-50%); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+footer { margin-top: 64px; padding: 20px 0 48px; border-top: 1px dashed var(--border-hi); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.loading { padding: 120px 0; text-align: center; color: var(--muted); }
+
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: up .6s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) { .bars .fill, .col .bar, .rise { animation: none !important; } }
+@media (max-width: 560px) {
+  .hero { margin-top: 12px; }
+  .grid { grid-template-columns: 1fr; }
+  .card-frame, .share { border-radius: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="brand" href="#"><img class="logo-ink" src="assets/sniff-logo.svg" alt=""> People<small>by Sniff</small></a>
+    <button class="btn ghost" id="theme" type="button" aria-label="Switch light or dark mode">Dark</button>
+  </div>
+  <div id="app"><p class="loading">Sniffing through the network…</p></div>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n0 = (n) => Math.round(n || 0).toLocaleString('en-US');
+const short = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k' : String(n || 0);
+const pct = (n, of) => of ? Math.round((n / of) * 100) + '%' : '0%';
+const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const flag = (cc) => cc ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0))) : '🌐';
+const monthName = (ym) => { const [y, m] = ym.split('-'); return new Date(+y, +m - 1, 1).toLocaleString('en-US', { month: 'short', year: 'numeric' }); };
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); };
+
+// ── Icons (Lucide shapes, inline so they export with the card) ──
+const ICON = {
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  crown: '<path d="M2 18h20"/><path d="m2 8 5 5 5-8 5 8 5-5-2 10H4z"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  cpu: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+  cap: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1.7 0 2-1.3 1.2-2.4-.8-1.1-.3-2.6 1.3-2.6H17a5 5 0 0 0 5-5c0-5.5-4.5-10-10-10z"/>',
+  brief: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18"/><path d="M7 6h1v4"/>',
+  wallet: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+  scale: '<path d="m16 16 3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1zM2 16l3-8 3 8c-.9.7-1.9 1-3 1s-2.1-.3-3-1z"/><path d="M7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  star: '<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  rocket: '<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
+  dot: '<circle cx="12" cy="12" r="3"/>',
+};
+const svg = (k, sw = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ICON.dot}</svg>`;
+const FN_ICON = { 'Engineering': 'code', 'Leadership': 'crown', 'Marketing & growth': 'megaphone', 'Operations': 'cog', 'Sales & BD': 'trend', 'Data & AI': 'cpu', 'Academia & research': 'cap', 'Product & design': 'palette', 'Consulting': 'brief', 'Recruiting & people': 'users', 'Investing': 'coins', 'Finance & accounting': 'wallet', 'Content & media': 'pen', 'Teaching & coaching': 'book', 'Customer success': 'smile', 'Legal & compliance': 'scale', 'Healthcare': 'heart', 'Real estate': 'home' };
+const SEN_ICON = { 'Founder / C-suite': 'crown', 'VP / Director': 'star', 'Board & advisors': 'shield', 'Manager / Lead': 'users', 'Senior': 'award', 'Individual contributor': 'user', 'Entry / Student': 'cap' };
+// Role groups: Know-your-worth colours (yellow, blue, amber, emerald, violet); bands use the soft tint, text stays ink.
+const GROUP = {
+  founder: { label: 'Founder', solid: '#FACC15', soft: '#fde68a', icon: 'rocket' },
+  engineer: { label: 'Engineer', solid: '#60A5FA', soft: '#bfdbfe', icon: 'code' },
+  gtm: { label: 'Growth/GTM', solid: '#F59E0B', soft: '#fed7aa', icon: 'megaphone' },
+  investor: { label: 'Investor', solid: '#10B981', soft: '#a7f3d0', icon: 'coins' },
+  product: { label: 'Product/Design', solid: '#A78BFA', soft: '#ddd6fe', icon: 'palette' },
+  other: { label: 'Other', solid: '#94A3B8', soft: '#e2e8f0', icon: 'dot' },
+};
+
+// Theme toggle, remembered when storage is available
+(() => {
+  const btn = $('#theme');
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const label = () => { btn.textContent = isDark() ? 'Light' : 'Dark'; };
+  try { const s = localStorage.getItem('theme'); if (s) document.documentElement.dataset.theme = s; } catch {}
+  label();
+  btn.onclick = () => { const next = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = next; try { localStorage.setItem('theme', next); } catch {} label(); };
+})();
+
+// Hover tooltips for anything with data-tip
+(() => {
+  const tip = $('#tip');
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target.closest('[data-tip]');
+    if (!el || e.pointerType === 'touch') { tip.classList.remove('on'); return; }
+    tip.textContent = el.dataset.tip;
+    const w = tip.offsetWidth;
+    tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, e.clientX - w / 2)) + 'px';
+    tip.style.top = (e.clientY - 38) + 'px';
+    tip.classList.add('on');
+  });
+  addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
+})();
+
+// ── Building blocks ──
+const avatar = (p, size = 42) => `<span class="avatar" style="width:${size}px;height:${size}px">${esc(initials(p.name))}${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+const logoPill = (i, total) => `<span class="lp" data-tip="${esc(i.label)}: ${n0(i.value)} ${i.unit || 'people'}${total ? ` (${pct(i.value, total)})` : ''}">${i.logo ? `<img src="${esc(i.logo)}" alt="" onerror="this.outerHTML='<span class=ini>${esc(initials(i.label))}</span>'">` : `<span class="ini">${esc(initials(i.label))}</span>`}${esc(i.label)} <span class="n">${n0(i.value)}</span></span>`;
+function bars(items, total, iconFor) {
+  const max = Math.max(...items.map((i) => i.value), 1);
+  return `<ul class="bars">${items.map((i, k) => {
+    const ic = iconFor ? iconFor(i) : null;
+    const icon = ic?.logo ? `<span class="ic"><img src="${esc(ic.logo)}" alt="" onerror="this.parentNode.textContent='${esc(initials(i.label))}'"></span>`
+      : ic?.svg ? `<span class="ic">${svg(ic.svg)}</span>` : ic?.text ? `<span class="ic">${ic.text}</span>` : `<span class="ic">${esc(initials(i.label))}</span>`;
+    return `<li data-tip="${esc(i.label)}: ${n0(i.value)} people${total ? ` (${pct(i.value, total)})` : ''}">${icon}<span class="lab">${esc(i.label)}</span><span class="val">${n0(i.value)}</span><span class="track"><span class="fill" style="width:${(i.value / max) * 100}%;animation-delay:${k * 40}ms"></span></span></li>`;
+  }).join('')}</ul>`;
+}
+function columns(items, unit, caption) {
+  const max = Math.max(...items.map((i) => i.value), 1);
+  const peak = items.reduce((a, b) => (b.value > a.value ? b : a), items[0]);
+  return `<div class="cols" aria-hidden="true">${items.map((i, k) => `<div class="col" data-tip="${esc(i.label)}: ${n0(i.value)} ${unit}">${i === peak ? `<span class="peak" style="bottom:${(i.value / max) * 100}%">${n0(i.value)}</span>` : ''}<span class="bar" style="height:${(i.value / max) * 100}%;animation-delay:${k * 50}ms"></span></div>`).join('')}</div>
+    <div class="axis" aria-hidden="true">${items.map((i) => /^\d{4}$/.test(i.label) ? `<span><span class="full has-short">${i.label}</span><span class="short">’${i.label.slice(2)}</span></span>` : `<span><span class="full">${esc(i.label)}</span></span>`).join('')}</div>
+    <table class="sr"><caption>${esc(caption)}</caption><tbody>${items.map((i) => `<tr><th>${esc(i.label)}</th><td>${i.value}</td></tr>`).join('')}</tbody></table>`;
+}
+const box = (title, note, body) => `<div class="box"><h3>${title}</h3>${note ? `<p class="note">${note}</p>` : '<div style="height:12px"></div>'}${body}</div>`;
+const head = (kicker, title, text) => `<div class="sec-head"><span class="kicker">${kicker}</span><h2 class="title">${title}</h2>${text ? `<p>${text}</p>` : ''}</div>`;
+const stat = (label, value, sub) => `<div class="stat"><span class="label">${label}</span><b class="count" data-to="${typeof value === 'number' ? value : ''}">${typeof value === 'number' ? n0(value) : esc(value)}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+const personCard = (p, { sub, tag, dim } = {}) => `<a class="person" href="${esc(p.url)}" target="_blank" rel="noopener">${avatar(p)}<span class="meta">
+    <span style="display:flex;gap:8px;align-items:center"><b>${esc(p.name)}</b>${tag ? `<span class="tag${dim ? ' dim' : ''}">${esc(tag)}</span>` : ''}</span>
+    <small>${esc(sub ?? p.headline)}</small>
+    ${p.company ? `<span class="co">${p.logo ? `<img src="${esc(p.logo)}" alt="" onerror="this.remove()">` : ''}${esc(p.company)}</span>` : ''}
+  </span></a>`;
+
+// ── The share card ──
+// Squarified treemap: blocks keep near-square shapes, area follows each group's size.
+function squarify(items, x, y, w, h) {
+  const out = [], total = items.reduce((s, i) => s + i.value, 0), scale = (w * h) / total;
+  let rest = items.map((i) => ({ ...i, area: i.value * scale }));
+  const worst = (row, side) => { const s = row.reduce((a, r) => a + r.area, 0), mx = Math.max(...row.map((r) => r.area)), mn = Math.min(...row.map((r) => r.area)); return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn)); };
+  while (rest.length) {
+    const side = Math.min(w, h); let row = [rest[0]], k = 1;
+    while (k < rest.length && worst([...row, rest[k]], side) <= worst(row, side)) row.push(rest[k++]);
+    rest = rest.slice(k);
+    const sum = row.reduce((a, r) => a + r.area, 0);
+    if (w >= h) { const cw = sum / h; let cy = y; for (const r of row) { const rh = r.area / cw; out.push({ ...r, x, y: cy, w: cw, h: rh }); cy += rh; } x += cw; w -= cw; }
+    else { const rh = sum / w; let cx = x; for (const r of row) { const cw = r.area / rh; out.push({ ...r, x: cx, y, w: cw, h: rh }); cx += cw; } y += rh; h -= rh; }
+  }
+  return out;
+}
+function mosaicHTML(d) {
+  const W = 600, H = 500, GAP = 10, FACE = 42, FG = 6, PAD = 12, HEAD = 44;
+  const groups = d.ring.filter((g) => g.people.length).sort((a, b) => b.value - a.value);
+  return `<div class="mosaic">${squarify(groups, 0, 0, W, H).map((b) => {
+    const x = b.x + GAP / 2, y = b.y + GAP / 2, w = b.w - GAP, h = b.h - GAP, G = GROUP[b.key];
+    const wide = w > 150, compact = h < HEAD + FACE + PAD * 2; // small blocks: chip sits beside the faces instead of above
+    const left = compact ? 46 : 0, head = compact ? 0 : HEAD;
+    const cols = Math.max(1, Math.floor((w - PAD * 2 - left + FG) / (FACE + FG))), rows = Math.max(1, Math.floor((h - PAD * 2 - head + FG) / (FACE + FG)));
+    const faces = b.people.slice(0, cols * rows);
+    return `<div class="blk" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${G.soft}">
+      <span class="bh">${svg(G.icon, 2.4)}${wide ? `${esc(G.label)} <i>${short(b.value)}</i>` : ''}</span>
+      <div class="faces" style="width:${cols * (FACE + FG) - FG}px;${compact ? `left:${PAD + left}px;top:${PAD}px` : ''}">${faces.map((p) => `<a class="f" href="${esc(p.url)}" target="_blank" rel="noopener" data-tip="${esc(p.name)}${p.headline ? ' · ' + esc(p.headline) : ''}" aria-label="${esc(p.name)}"><img src="${esc(p.photo)}" alt=""></a>`).join('')}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+const pinIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+function shareCardHTML(d) {
+  const T = d.totals, N = T.connections, first = d.owner.name.split(' ')[0];
+  const legend = d.groups.filter((g) => g.key !== 'other').sort((a, b) => b.value - a.value).slice(0, 5);
+  const date = new Date(d.generatedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return `<div class="share" id="share">
+    <div class="s-brand"><span class="b"><img src="assets/sniff-logo.svg" alt="">People<small>by Sniff</small></span><span class="h">my network, decoded</span></div>
+    <div class="s-head">
+      <a class="me" href="${esc(d.owner.url)}" target="_blank" rel="noopener" data-tip="${esc(d.owner.name)}"><span>${d.owner.photo ? `<img src="${esc(d.owner.photo)}" alt="">` : ''}</span></a>
+      <div><h2>Who's in <span class="mark">${esc(first)}'s</span> network</h2><div class="s-handle">${n0(N)} connections across ${T.countries} countries</div></div>
+    </div>
+    <div class="s-mid">
+      <div class="legend">${legend.map((g) => `<div><b>${pct(g.value, N)}</b><span class="pill" style="background:${GROUP[g.key].soft}">${svg(GROUP[g.key].icon, 2.2)}${esc(GROUP[g.key].label)}</span></div>`).join('')}
+        <small>${pct(d.groups.find((g) => g.key === 'other').value, N)} other roles</small></div>
+      ${mosaicHTML(d)}
+    </div>
+    <div class="kick">the loudest voices I know</div>
+    <div class="voices">${d.spotlight.map((p) => `<a class="v" href="${esc(p.url)}" target="_blank" rel="noopener" data-tip="${esc(p.headline)}"><span class="ph" style="background:${GROUP[p.group]?.soft || '#e2e8f0'}"><span>${p.photo ? `<img src="${esc(p.photo)}" alt="">` : ''}</span></span><span class="t"><b>${esc(p.name)}</b><i>${esc(GROUP[p.group]?.label || '')}${p.company ? ' · ' + esc(p.company) : ''}</i><em>${short(p.followers)}<small>followers</small></em></span></a>`).join('')}</div>
+    <div class="tiles">
+      <div class="tile"><span>Combined reach</span><b>${short(T.reach)}</b><small>followers between them</small></div>
+      <div class="tile"><span>Creators</span><b>${n0(T.over10k)}</b><small>with 10k+ followers</small></div>
+      <div class="tile"><span>Decision-makers</span><b>${n0(T.decisionMakers)}</b><small>${pct(T.decisionMakers, N)} can sign off</small></div>
+      <div class="tile"><span>a16z · YC</span><b>${T.a16z} · ${T.yc}</b><small>people in my network</small></div>
+    </div>
+    <div class="where">Most are in ${d.cities.slice(0, 4).map((c) => `<span>${pinIcon}${esc(c.label)}</span>`).join('')}</div>
+    <div class="s-foot"><span>Get your network report at <b>people.sniff.so</b></span><span>${n0(T.profiled)} profiles read · ${date}</span></div>
+  </div>`;
+}
+
+// ── Page ──
+fetch('data.json').then((r) => r.json()).then((d) => {
+  const T = d.totals, N = T.connections, first = d.owner.name.split(' ')[0];
+  document.title = `${first}'s network · People by Sniff`;
+  const sen = Object.fromEntries(d.seniority.map((s) => [s.label, s.value]));
+  const caption = [
+    `Who's in my LinkedIn network: ${n0(N)} people across ${T.countries} countries.`,
+    `${pct(d.groups.find((g) => g.key === 'founder').value, N)} founders, ${n0(T.investors)} investors (${T.a16z} at a16z), ${T.yc} YC alumni and ${short(T.reach)} followers between them.`,
+    `Made with People by Sniff 🌿`,
+  ].join('\n');
+  const pageUrl = location.href.split('#')[0];
+
+  $('#app').innerHTML = `
+  <div class="hero rise">
+    <div><span class="kicker">your network, decoded</span><h1 class="title">${esc(first)}'s <span class="mark">network</span></h1>
+      <p>${n0(N)} connections across ${T.countries} countries. Who they are, the rooms they open, and what they could buy.</p></div>
+    <div class="actions">
+      <button class="btn ghost" id="copy">${svg('copy')} Copy caption</button>
+      <button class="btn ghost" id="native" hidden>${svg('share')} Share</button>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(pageUrl)}">LinkedIn</a>
+      <a class="btn ghost" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}&url=${encodeURIComponent(pageUrl)}">X</a>
+      <button class="btn" id="download">${svg('download')} Download image</button>
+    </div>
+  </div>
+  <div class="card-frame rise" style="animation-delay:80ms"><div class="card-scale" id="cardScale">${shareCardHTML(d)}</div></div>
+
+  <section class="rise">
+    ${head('paying power', 'Who can say yes', `Decision-makers are founders, C-suite, VPs, directors, heads of and partners: the people who sign off on a purchase.`)}
+    <div class="stats">
+      ${stat('Decision-makers', T.decisionMakers, `${pct(T.decisionMakers, N)} of your network`)}
+      ${stat('Founders & CEOs', sen['Founder / C-suite'] || 0)}
+      ${stat('VPs & Directors', sen['VP / Director'] || 0)}
+      ${stat('Investors', T.investors, `${T.scouts} scouts`)}
+      ${stat('Big tech alumni', T.bigTechAlumni, 'Google, Amazon, Microsoft…')}
+      ${stat('Audience', short(T.reach), `${n0(T.over10k)} people with 10k+ followers`)}
+    </div>
+    <div class="box" style="margin-top:14px"><h3>Where the decision-makers sit</h3><p class="note">Companies with the most founders, execs and partners you know</p><div class="pills">${d.dmCompanies.map((c) => logoPill(c)).join('')}</div></div>
+  </section>
+
+  <section class="rise">
+    ${head('money in the room', 'Investors, a16z & scouts', `${n0(T.investors)} investors, ${T.a16z} people who are or were at Andreessen Horowitz, and ${T.scouts} venture scouts.`)}
+    <div class="box"><h3>Firms in your network</h3><p class="note">People who work or worked at each</p><div class="pills">${d.firms.map((f) => logoPill(f)).join('')}</div></div>
+    <div style="margin-top:14px" class="people">${d.a16zPeople.slice(0, 12).map((p) => personCard(p, { sub: p.role ? `${p.role}` : p.headline, tag: p.now ? 'a16z' : 'ex-a16z', dim: !p.now })).join('')}</div>
+    ${d.scouts.length ? `<div class="box" style="margin-top:14px"><h3>Scouts</h3><p class="note">People who scout deals for venture funds</p><div class="people">${d.scouts.map((p) => personCard(p)).join('')}</div></div>` : ''}
+  </section>
+
+  <section class="rise">
+    ${head('rooms you can walk into', 'Where they work', `Spread across ${n0(T.companies)} current employers. "Ever worked there" counts everyone who has, once per person.`)}
+    <div class="box"><h3>Big tech</h3><p class="note">People who have worked at each, at any point</p><div class="pills">${d.bigTech.map((c) => logoPill(c)).join('')}</div></div>
+    <div class="grid" style="margin-top:14px">
+      ${box('Working there now', 'Current employer', bars(d.currentCompanies, N, (i) => ({ logo: i.logo })))}
+      ${box('Ever worked there', 'Alumni network, current or past', bars(d.everCompanies, N, (i) => ({ logo: i.logo })))}
+    </div>
+  </section>
+
+  <section class="rise">
+    ${head('who they are', 'Roles and seniority', `${pct(sen['Founder / C-suite'] || 0, N)} are founders or C-suite. Engineering is the biggest single function.`)}
+    <div class="grid">
+      ${box('Seniority', 'Current level', bars(d.seniority, N, (i) => ({ svg: SEN_ICON[i.label] })))}
+      ${box('What they do', 'Main job function', bars(d.jobFunction, N, (i) => ({ svg: FN_ICON[i.label] })))}
+    </div>
+  </section>
+
+  <section class="rise">
+    ${head('where they are', 'Countries and cities', `${esc(d.countries[0].label)} leads with ${pct(d.countries[0].value, N)}, then ${esc(d.countries[1].label)} and ${esc(d.countries[2].label)}.`)}
+    <div class="grid">
+      ${box('Countries', `Top 12 of ${T.countries}`, bars(d.countries, N, (i) => ({ text: flag(i.code) })))}
+      ${box('Cities', 'Top 12', bars(d.cities, N, () => ({ text: '📍' })))}
+    </div>
+  </section>
+
+  <section class="rise">
+    ${head('what they know', 'Schools and skills', '')}
+    <div class="grid">
+      ${box('Schools', 'Where they studied', bars(d.schools, N, (i) => ({ logo: i.logo })))}
+      ${box('Top skills', `From the ${n0(d.skillCoverage)} profiles that list skills`, bars(d.skills, d.skillCoverage, () => ({ svg: 'star' })))}
+    </div>
+  </section>
+
+  <section class="rise">
+    ${head('experience and growth', 'How senior, how fast', '')}
+    <div class="grid">
+      ${box('Years since first job', `Typical connection has about ${T.medianYears} years of experience`, columns(d.experienceYears, 'people', 'Years since first job'))}
+      ${box('Connections added per year', `${new Date(d.generatedAt).getFullYear()} so far · ${T.last30} added in the last 30 days`, columns(d.growth, 'connections', 'Connections added per year'))}
+    </div>
+  </section>
+
+  <section class="rise">
+    ${head('on the move', 'Recently changed roles', `${n0(T.newRoles)} connections started their current role in the last six months. The most recent:`)}
+    <div class="people">${d.newRoles.map((p) => personCard(p, { sub: p.role, tag: monthName(p.since) })).join('')}</div>
+  </section>
+
+  <section class="rise">
+    ${head('loudest voices', 'Most followed', 'The connections with the biggest audiences on LinkedIn.')}
+    <div class="people">${d.mostFollowed.map((p) => personCard(p, { tag: short(p.followers) })).join('')}</div>
+  </section>
+
+  <section class="rise">
+    ${head('backed by yc', 'Y Combinator', `${T.yc} connections mention YC in their headline or experience.`)}
+    <div class="chips">${d.ycPeople.map((p) => `<a class="chip" href="${esc(p.url)}" target="_blank" rel="noopener" data-tip="${esc(p.headline)}">${esc(p.name)}</a>`).join('')}</div>
+  </section>
+
+  <footer><span>Built from ${n0(T.profiled)} enriched LinkedIn profiles with People by Sniff</span><span>Updated ${new Date(d.generatedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</span></footer>`;
+
+  // Scale the 1080px card to the frame
+  const frame = $('.card-frame'), scale = $('#cardScale');
+  new ResizeObserver(() => { scale.style.transform = `scale(${frame.clientWidth / 1080})`; }).observe(frame);
+
+  // Count-up on stat tiles
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) document.querySelectorAll('.count[data-to]').forEach((el) => {
+    const to = +el.dataset.to; if (!to) return; const t0 = performance.now();
+    const tick = (t) => { const k = Math.min(1, (t - t0) / 1100); el.textContent = n0(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+
+  // Export the card as a PNG
+  const makePng = () => htmlToImage.toPng($('#share'), { pixelRatio: 2, width: 1080, height: 1350, cacheBust: true });
+  $('#download').onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.lastChild.textContent = ' Preparing…';
+    try { const url = await makePng(); const a = document.createElement('a'); a.href = url; a.download = `${first.toLowerCase()}-network.png`; a.click(); toast('Image saved'); }
+    catch (err) { console.error(err); toast("Couldn't create the image"); }
+    finally { b.disabled = false; b.lastChild.textContent = ' Download image'; }
+  };
+  $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(caption); toast('Caption copied'); } catch { toast("Couldn't copy"); } };
+  // Phones: share the image straight to an app
+  if (navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] })) {
+    const nb = $('#native'); nb.hidden = false;
+    nb.onclick = async () => {
+      try { const blob = await (await fetch(await makePng())).blob(); await navigator.share({ files: [new File([blob], `${first.toLowerCase()}-network.png`, { type: 'image/png' })], text: caption }); }
+      catch (err) { if (err.name !== 'AbortError') toast("Couldn't share"); }
+    };
+  }
+}).catch((e) => { $('#app').innerHTML = `<p class="loading">Couldn't load data.json (${esc(e.message)}). Open this page through a web server, not as a file.</p>`; });
+</script>
+</body>
+</html>
