@@ -331,7 +331,7 @@ function shareCardHTML(d) {
 }
 
 // ── Page ──
-fetch('data.json').then((r) => r.json()).then((d) => {
+fetch('data.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => {
   const T = d.totals, N = T.connections, first = d.owner.name.split(' ')[0];
   document.title = `${first}'s network · People by Sniff`;
   const caption = [
